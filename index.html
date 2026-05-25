@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Ular Tangga Cinta: Truth or Dare Challenge</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a5f7a 0%, #0e3b4b 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Fredoka One', system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 700px;
+            width: 100%;
+            background: #fdf8e7;
+            border-radius: 64px 64px 48px 48px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255,255,255,0.3);
+            overflow: hidden;
+            padding: 20px 20px 25px;
+            transition: all 0.2s ease;
+        }
+
+        .players-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .player-card {
+            flex: 1;
+            background: #f9e2b7;
+            border-radius: 60px;
+            padding: 10px 12px;
+            text-align: center;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1), 0 6px 0 #b97f4b;
+            transition: all 0.1s;
+            border: 1px solid #ffefc0;
+        }
+
+        .player-card.active {
+            background: #ffd966;
+            box-shadow: 0 0 0 3px #ffb347, 0 6px 0 #b97f4b;
+            transform: scale(1.01);
+        }
+
+        .player-name {
+            font-weight: bold;
+            font-size: 1.3rem;
+            letter-spacing: 1px;
+            color: #4a2a1e;
+        }
+
+        .player-name span {
+            font-size: 1.5rem;
+            margin-right: 5px;
+        }
+
+        .player-position {
+            font-size: 0.9rem;
+            background: #f3cd81;
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #2c1a0f;
+        }
+
+        .board-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0 10px;
+        }
+
+        canvas {
+            background: #faf2df;
+            border-radius: 28px;
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.3), inset 0 1px 3px rgba(255,255,200,0.8);
+            width: 100%;
+            height: auto;
+            cursor: pointer;
+            max-width: 550px;
+            aspect-ratio: 1 / 1;
+        }
+
+        .dice-area {
+            background: #e7caa4;
+            border-radius: 60px;
+            padding: 12px 20px;
+            margin: 15px 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .dice-box {
+            background: white;
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.3rem;
+            font-weight: bold;
+            box-shadow: inset 0 -3px 0 #aaa, 0 8px 12px rgba(0,0,0,0.2);
+            font-family: monospace;
+            background: #fff5e6;
+            color: #d96c1e;
+        }
+
+        .roll-btn {
+            background: #ff914d;
+            border: none;
+            font-size: 1.6rem;
+            font-weight: bold;
+            padding: 12px 30px;
+            border-radius: 50px;
+            color: white;
+            font-family: inherit;
+            box-shadow: 0 7px 0 #b45a2b;
+            cursor: pointer;
+            transition: 0.05s linear;
+            letter-spacing: 2px;
+            flex: 1;
+            text-align: center;
+        }
+
+        .roll-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 4px 0 #b45a2b;
+        }
+
+        .reset-btn {
+            background: #5f7f6e;
+            box-shadow: 0 7px 0 #3a5243;
+        }
+
+        .turn-text {
+            background: #3f2a1f;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #ffecb3;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-card {
+            background: #fffaf0;
+            max-width: 320px;
+            width: 85%;
+            border-radius: 56px;
+            padding: 24px 20px 30px;
+            text-align: center;
+            box-shadow: 0 30px 35px rgba(0,0,0,0.3);
+            animation: bounceIn 0.25s cubic-bezier(0.34,1.2,0.64,1);
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-card h3 {
+            font-size: 2rem;
+            margin: 0 0 10px;
+            color: #e67e22;
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            margin: 15px 0;
+            padding: 15px;
+            background: #fce9ce;
+            border-radius: 48px;
+            font-weight: 500;
+            line-height: 1.4;
+            color: #2d2b26;
+        }
+
+        .truth-dare-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
+        .td-btn {
+            border: none;
+            background: #ffb347;
+            padding: 12px 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 40px;
+            width: 110px;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #2d2418;
+        }
+
+        .td-btn:active {
+            transform: scale(0.96);
+        }
+
+        .close-modal-btn {
+            background: #5f8b6f;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 36px;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-top: 12px;
+            cursor: pointer;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #ab8a60;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 550px) {
+            .game-container { padding: 15px; }
+            .player-name { font-size: 1rem; }
+            .dice-box { width: 65px; height: 65px; font-size: 2.5rem; }
+            .roll-btn { font-size: 1.2rem; padding: 10px 18px; }
+            .modal-card { width: 90%; }
+            .question-text { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="players-info">
+        <div class="player-card" id="player1Card">
+            <div class="player-name"><span>💗</span> Kamu</div>
+            <div class="player-position" id="pos1Display">Posisi 1</div>
+        </div>
+        <div class="player-card" id="player2Card">
+            <div class="player-name"><span>💙</span> Pasangan</div>
+            <div class="player-position" id="pos2Display">Posisi 1</div>
+        </div>
+    </div>
+
+    <div class="board-wrapper">
+        <canvas id="gameCanvas" width="550" height="550" style="width:100%; height:auto; max-width:550px; aspect-ratio:1/1"></canvas>
+    </div>
+
+    <div class="dice-area">
+        <div class="dice-box" id="diceValue">⚀</div>
+        <button class="roll-btn" id="rollBtn">🎲 LEMPAR</button>
+        <button class="roll-btn reset-btn" id="resetBtn">🔄 ULANG</button>
+    </div>
+    <div class="turn-text" id="turnInfo">Giliran: 💗 KAMU</div>
+    <footer>✨ Kotak ORANYE = Tantangan Truth or Dare ✨<br>🎭 Jawab dengan jujur & nikmati kebersamaan!</footer>
+</div>
+
+<div id="challengeModal" class="modal">
+    <div class="modal-card">
+        <h3>❤️ TRUTH or DARE ❤️</h3>
+        <div id="modalQuestion" class="question-text">Pilih Truth atau Dare!</div>
+        <div class="truth-dare-buttons">
+            <button class="td-btn" id="truthBtn">🤫 TRUTH</button>
+            <button class="td-btn" id="dareBtn">🔥 DARE</button>
+        </div>
+        <button class="close-modal-btn" id="closeModalBtn">Selesai 💞</button>
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ---------- KONFIGURASI PAPAN ----------
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let boardSize = 550;
+        let margin = 28;
+        let cellSize = (boardSize - margin * 2) / 10;
+        
+        function updateCanvasSize() {
+            canvas.width = 550;
+            canvas.height = 550;
+            boardSize = 550;
+            margin = 28;
+            cellSize = (boardSize - margin * 2) / 10;
+            drawFullBoard();
+        }
+        
+        window.addEventListener('resize', () => { updateCanvasSize(); drawFullBoard(); });
+        
+        // ---------- DATA ULAR & TANGGA (disesuaikan agar lebih banyak) ----------
+        const snakes = {
+            27: 1,  34: 12, 49: 11, 62: 19, 64: 39, 74: 53, 87: 24, 93: 73, 95: 75, 98: 79
+        };
+        const ladders = {
+            2: 23,  7: 29, 22: 41, 28: 84, 36: 54, 51: 67, 71: 92, 80: 99
+        };
+        
+        // Kotak tantangan Truth or Dare (warna orange)
+        const challengeSquares = [4, 9, 13, 18, 24, 30, 35, 40, 46, 52, 58, 63, 69, 75, 81, 86, 92, 97];
+        
+        // ---------- DATA TRUTH & DARE ----------
+        const truthList = [
+            "Seberapa besar rasa cintamu ke pasangan saat ini (1-10)? dan kenapa?",
+            "Apa momen paling berkesan yang membuatmu yakin dia adalah jodohmu?",
+            "Sebutkan satu kebiasaan kecil pasangan yang membuatmu bahagia setiap hari.",
+            "Pernahkah kamu menyembunyikan perasaan cemburu? Ceritakan!",
+            "Apa hal termanis yang pernah kamu ucapkan dalam hati untuk pasangan?",
+            "Kapan terakhir kali kamu merasa sangat jatuh cinta lagi dengannya?",
+            "Sebutkan tiga kelebihan pasangan yang bikin kamu bangga.",
+            "Apa satu mimpi indahmu tentang masa depan bersama pasangan?",
+            "Apa yang paling kamu syukuri dari cara pasangan mencintaimu?",
+            "Menurutmu, apa bahasa cinta utama pasangan? (kata-kata, waktu, hadiah, sentuhan, pelayanan)",
+            "Apa yang membuatmu merasa paling dihargai oleh pasangan?",
+            "Sejujurnya, apa yang ingin kamu ubah dari dirimu agar lebih baik untuk pasangan?"
+        ];
+        
+        const dareList = [
+            "Peluk pasangan erat sambil bilang 'Aku bersyukur punya kamu' (lakukan sekarang!)",
+            "Tirukan suara binatang favorit pasangan dengan gaya menggemaskan.",
+            "Kirim pesan singkat manis ke pasangan (WA/telepon) berisi 'Aku sayang kamu lebih dari ular tangga 😘'",
+            "Janjikan satu aktivitas romantis yang akan kamu lakukan minggu ini (tulis di chat).",
+            "Ucapkan 3 hal yang kamu suka dari penampilan pasangan saat ini.",
+            "Lakukan gerakan tari lucu sambil menyebut nama pasangan.",
+            "Buatlah mimik wajah paling romantis dan tahan 5 detik.",
+            "Ceritakan satu mimpi indah yang pernah kamu alami tentang pasangan.",
+            "Beri pujian jujur tentang sesuatu yang jarang kamu puji dari pasangan.",
+            "Tepuk tangan sambil berkata 'Kamu adalah hadiah terindah dalam hidupku' dengan penuh semangat.",
+            "Buat status WA/story singkat (bisa privasi) tentang kebahagiaan bersama pasangan.",
+            "Ucapkan 'Aku memilih kamu setiap hari, bukan karena terpaksa' dengan lembut."
+        ];
+        
+        function randomItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        
+        // ---------- STATE GAME ----------
+        let players = [1, 1];
+        let currentPlayer = 0;
+        let gameWinner = null;
+        let waitingForChallenge = false;
+        let rollLock = false;
+        
+        // DOM elements
+        const rollBtn = document.getElementById('rollBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const diceValueDiv = document.getElementById('diceValue');
+        const turnInfo = document.getElementById('turnInfo');
+        const pos1Display = document.getElementById('pos1Display');
+        const pos2Display = document.getElementById('pos2Display');
+        const player1Card = document.getElementById('player1Card');
+        const player2Card = document.getElementById('player2Card');
+        
+        // Modal
+        const modal = document.getElementById('challengeModal');
+        const modalQuestion = document.getElementById('modalQuestion');
+        const truthBtn = document.getElementById('truthBtn');
+        const dareBtn = document.getElementById('dareBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        
+        function updateUI() {
+            pos1Display.innerText = `Posisi ${players[0]}`;
+            pos2Display.innerText = `Posisi ${players[1]}`;
+            if(!gameWinner){
+                if(currentPlayer === 0) {
+                    turnInfo.innerHTML = "🎀 Giliran: 💗 KAMU (Klik Dadu) 🎀";
+                    player1Card.classList.add('active');
+                    player2Card.classList.remove('active');
+                } else {
+                    turnInfo.innerHTML = "💘 Giliran: 💙 PASANGAN (Klik Dadu) 💘";
+                    player2Card.classList.add('active');
+                    player1Card.classList.remove('active');
+                }
+            } else {
+                let winnerName = gameWinner === 0 ? "💗 KAMU" : "💙 PASANGAN";
+                turnInfo.innerHTML = `🏆 PEMENANG: ${winnerName} 🏆  Tekan ULANG untuk bermain lagi.`;
+                player1Card.classList.remove('active');
+                player2Card.classList.remove('active');
+            }
+            drawFullBoard();
+        }
+        
+        // Fungsi konversi nomor kotak ke koordinat (x,y) pojok kiri atas sel
+        function getSquareCoords(num) {
+            let row = Math.floor((num-1) / 10);   // 0 (bawah) -> 9 (atas)
+            let col;
+            if(row % 2 === 0) { // kiri ke kanan
+                col = (num-1) % 10;
+            } else { // kanan ke kiri
+                col = 9 - ((num-1) % 10);
+            }
+            let y = margin + (9 - row) * cellSize;
+            let x = margin + col * cellSize;
+            return {x, y};
+        }
+        
+        // Gambar semua elemen papan
+        function drawFullBoard() {
+            if(!ctx) return;
+            ctx.clearRect(0, 0, boardSize, boardSize);
+            ctx.fillStyle = "#faf2df";
+            ctx.fillRect(0,0,boardSize,boardSize);
+            
+            // Gambar grid + angka + warna challenge
+            for(let i=1; i<=100; i++) {
+                let {x, y} = getSquareCoords(i);
+                let isChallenge = challengeSquares.includes(i);
+                ctx.fillStyle = isChallenge ? "#ffb66b" : "#fdf0d8";
+                ctx.fillRect(x, y, cellSize-1, cellSize-1);
+                ctx.strokeStyle = "#caa87b";
+                ctx.lineWidth = 0.8;
+                ctx.strokeRect(x, y, cellSize-1, cellSize-1);
+                ctx.font = `bold ${Math.max(12, cellSize*0.22)}px "Segoe UI"`;
+                ctx.fillStyle = "#7a5a3a";
+                ctx.fillText(i, x+4, y+cellSize-6);
+                if(isChallenge){
+                    ctx.font = `${cellSize*0.25}px "Segoe UI"`;
+                    ctx.fillStyle = "#c03b1a";
+                    ctx.fillText("❤️", x+cellSize-22, y+22);
+                }
+            }
+            
+            // Gambar ular dan tangga dengan gaya lebih jelas
+            drawLaddersAndSnakes();
+            
+            // Gambar token pemain
+            drawPlayerToken(0, "#e34234");
+            drawPlayerToken(1, "#4a7db4");
+        }
+        
+        // Fungsi gambar ular yang lebih bagus (melengkung + mata)
+        function drawSnake(start, end) {
+            let from = getSquareCoords(start);
+            let to = getSquareCoords(end);
+            let startX = from.x + cellSize/2;
+            let startY = from.y + cellSize/2;
+            let endX = to.x + cellSize/2;
+            let endY = to.y + cellSize/2;
+            
+            // Gambar badan ular melengkung (quadratic curve)
+            ctx.beginPath();
+            let cpX = (startX + endX) / 2 + (startY - endY) * 0.2;
+            let cpY = (startY + endY) / 2 + (endX - startX) * 0.15;
+            ctx.moveTo(startX, startY);
+            ctx.quadraticCurveTo(cpX, cpY, endX, endY);
+            ctx.lineWidth = Math.max(5, cellSize*0.12);
+            ctx.strokeStyle = "#2f6b3e";
+            ctx.stroke();
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.quadraticCurveTo(cpX, cpY, endX, endY);
+            ctx.strokeStyle = "#a5d6a5";
+            ctx.stroke();
+            
+            // Kepala ular di start (lingkaran + mata)
+            ctx.beginPath();
+            ctx.arc(startX, startY, cellSize*0.15, 0, 2*Math.PI);
+            ctx.fillStyle = "#2f6b3e";
+            ctx.fill();
+            ctx.fillStyle = "white";
+            ctx.beginPath();
+            ctx.arc(startX-3, startY-2, 2, 0, 2*Math.PI);
+            ctx.fill();
+            ctx.fillStyle = "black";
+            ctx.beginPath();
+            ctx.arc(startX-3.5, startY-2.5, 1, 0, 2*Math.PI);
+            ctx.fill();
+            ctx.fillStyle = "red";
+            ctx.beginPath();
+            ctx.moveTo(startX+4, startY+1);
+            ctx.lineTo(startX+8, startY+3);
+            ctx.lineTo(startX+4, startY+5);
+            ctx.fill();
+        }
+        
+        // Gambar tangga yang lebih rapi
+        function drawLadder(start, end) {
+            let from = getSquareCoords(start);
+            let to = getSquareCoords(end);
+            let startX = from.x + cellSize/2;
+            let startY = from.y + cellSize/2;
+            let endX = to.x + cellSize/2;
+            let endY = to.y + cellSize/2;
+            
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(endX, endY);
+            ctx.lineWidth = Math.max(3, cellSize*0.08);
+            ctx.strokeStyle = "#a5673f";
+            ctx.stroke();
+            
+            // Anak tangga (garis tegak lurus)
+            let dx = endX - startX;
+            let dy = endY - startY;
+            let length = Math.hypot(dx, dy);
+            let stepCount = 5;
+            for(let i=1; i<=stepCount; i++) {
+                let t = i / (stepCount+1);
+                let ix = startX + dx * t;
+                let iy = startY + dy * t;
+                let perpX = -dy * (cellSize*0.12) / length;
+                let perpY = dx * (cellSize*0.12) / length;
+                ctx.beginPath();
+                ctx.moveTo(ix - perpX, iy - perpY);
+                ctx.lineTo(ix + perpX, iy + perpY);
+                ctx.lineWidth = Math.max(2, cellSize*0.05);
+                ctx.strokeStyle = "#b87c4f";
+                ctx.stroke();
+            }
+        }
+        
+        function drawLaddersAndSnakes() {
+            for(let [start, end] of Object.entries(ladders)) {
+                drawLadder(parseInt(start), end);
+            }
+            for(let [start, end] of Object.entries(snakes)) {
+                drawSnake(parseInt(start), end);
+            }
+        }
+        
+        function drawPlayerToken(playerId, color) {
+            let pos = players[playerId];
+            if(pos >= 1 && pos <= 100) {
+                let {x, y} = getSquareCoords(pos);
+                let centerX = x + cellSize/2;
+                let centerY = y + cellSize/2;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, cellSize*0.24, 0, 2*Math.PI);
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.strokeStyle = "white";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.fillStyle = "white";
+                ctx.font = `bold ${cellSize*0.27}px "Segoe UI"`;
+                ctx.fillText(playerId===0?"💗":"💙", centerX-10, centerY+8);
+            }
+        }
+        
+        // Fungsi gerak dan efek ular tangga
+        function movePlayer(player, steps) {
+            let oldPos = players[player];
+            let newPos = oldPos + steps;
+            if(newPos > 100) newPos = oldPos;
+            if(newPos === 100) {
+                players[player] = 100;
+                gameWinner = player;
+                updateUI();
+                rollLock = true;
+                return { finalPos:100, win:true };
+            }
+            let lastPos = newPos;
+            let movedBySnakeOrLadder = false;
+            for(let i=0;i<10;i++){
+                if(snakes[lastPos]) { lastPos = snakes[lastPos]; movedBySnakeOrLadder=true; continue; }
+                if(ladders[lastPos]) { lastPos = ladders[lastPos]; movedBySnakeOrLadder=true; continue; }
+                break;
+            }
+            players[player] = lastPos;
+            return { finalPos: lastPos, win: false, hadTransition: movedBySnakeOrLadder };
+        }
+        
+        function triggerChallengeIfNeeded(player, callbackAfter) {
+            let pos = players[player];
+            if(challengeSquares.includes(pos) && !gameWinner) {
+                waitingForChallenge = true;
+                rollLock = true;
+                showChallengeModal(() => {
+                    waitingForChallenge = false;
+                    rollLock = false;
+                    callbackAfter();
+                });
+                return true;
+            }
+            return false;
+        }
+        
+        let challengeCallback = null;
+        function showChallengeModal(onClose) {
+            challengeCallback = onClose;
+            modalQuestion.innerText = "❓ Pilih Truth atau Dare untuk menjawab tantangan cinta!";
+            modal.style.display = "flex";
+            // Reset tampilan tombol
+            truthBtn.style.display = "inline-block";
+            dareBtn.style.display = "inline-block";
+            truthBtn.onclick = () => {
+                let q = randomItem(truthList);
+                modalQuestion.innerText = `🤫 TRUTH: ${q}`;
+                truthBtn.style.display = "none";
+                dareBtn.style.display = "none";
+            };
+            dareBtn.onclick = () => {
+                let d = randomItem(dareList);
+                modalQuestion.innerText = `🔥 DARE: ${d}`;
+                truthBtn.style.display = "none";
+                dareBtn.style.display = "none";
+            };
+            closeModalBtn.onclick = () => {
+                modal.style.display = "none";
+                if(challengeCallback) {
+                    let cb = challengeCallback;
+                    challengeCallback = null;
+                    cb();
+                }
+            };
+        }
+        
+        function rollDice() {
+            if(rollLock || gameWinner !== null) {
+                if(gameWinner) alert(`Permainan sudah dimenangkan oleh ${gameWinner === 0 ? "KAMU" : "PASANGAN"}! Tekan ULANG.`);
+                return;
+            }
+            rollLock = true;
+            let dice = Math.floor(Math.random() * 6) + 1;
+            const diceSymbols = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+            diceValueDiv.innerHTML = diceSymbols[dice-1];
+            
+            let player = currentPlayer;
+            let result = movePlayer(player, dice);
+            updateUI();
+            
+            if(result.win) {
+                rollLock = false;
+                return;
+            }
+            
+            function afterMovement() {
+                let hasChallenge = challengeSquares.includes(players[player]);
+                if(hasChallenge && !gameWinner) {
+                    triggerChallengeIfNeeded(player, () => {
+                        switchTurn();
+                        rollLock = false;
+                    });
+                } else {
+                    switchTurn();
+                    rollLock = false;
+                }
+            }
+            afterMovement();
+        }
+        
+        function switchTurn() {
+            if(gameWinner !== null) return;
+            currentPlayer = currentPlayer === 0 ? 1 : 0;
+            updateUI();
+        }
+        
+        function resetGame() {
+            players = [1, 1];
+            currentPlayer = 0;
+            gameWinner = null;
+            rollLock = false;
+            waitingForChallenge = false;
+            if(challengeCallback) {
+                modal.style.display = "none";
+                challengeCallback = null;
+            }
+            diceValueDiv.innerHTML = "⚀";
+            updateUI();
+        }
+        
+        // Event listeners
+        rollBtn.addEventListener('click', () => {
+            if(waitingForChallenge) {
+                alert("Selesaikan tantangan Truth or Dare dulu ya 😘");
+                return;
+            }
+            rollDice();
+        });
+        resetBtn.addEventListener('click', resetGame);
+        
+        updateCanvasSize();
+        resetGame();
+        
+        window.addEventListener('resize', () => drawFullBoard());
+        const resizeObserver = new ResizeObserver(() => drawFullBoard());
+        resizeObserver.observe(canvas);
+    })();
+</script>
+</body>
+</html>
